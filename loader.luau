@@ -1,6 +1,6 @@
 local CONFIG = {
     mode = "url",
-    url = "https://vault.pandauth.com/vss/efbe14ed1838c03d",
+    url = "https://keyforge.win/v1/scripts/99a36ccd-57ed-4a10-8483-de7f9db39b3e/loader",
     file = "my-script-obfuscated.luau",
 }
 local Players=game:GetService("Players")
