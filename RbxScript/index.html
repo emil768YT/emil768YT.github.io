@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">EMIL768 SCRIPT — Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #101722;
+            --panel-bg: rgba(15, 20, 31, 0.75);
+            --panel-border: rgba(255, 255, 255, 0.08);
+            --accent-color: #19dcff;
+            --btn-blue: #00a2ff;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+
+            /* Переменные Уток */
+            --duck-bg: #f0f2f5;
+            --duck-container-bg: rgba(255, 255, 255, 0.8);
+            --duck-text: #2c3e50;
+            --duck-header-text: #121212;
+            --duck-card-bg: #ffffff;
+            --duck-nav-bg: rgba(40, 44, 52, 0.6);
+            --duck-accent: #ffce00;
+            --duck-secondary: #ff9100;
+            --duck-footer-bg: #333;
+            --duck-footer-text: #aaa;
+            --duck-border: rgba(0, 0, 0, 0.1);
+            --duck-glass-bg: rgba(255, 255, 255, 0.25);
+            --duck-glass-border: rgba(255, 255, 255, 0.4);
+            --duck-glass-highlight: rgba(255, 255, 255, 0.6);
+            --duck-glass-shadow: rgba(31, 38, 135, 0.15);
+            --duck-glass-text: #ffffff;
+            --duck-glass-glow: rgba(255, 206, 0, 0.3);
+            --duck-ctrl-bg: rgba(255, 255, 255, 0.3);
+            --duck-ctrl-text: #ffffff;
+            --duck-ctrl-glow: rgba(255, 255, 255, 0.5);
+        }
+
+        [data-duck-theme="dark"] {
+            --duck-bg: #121212;
+            --duck-container-bg: rgba(30, 30, 30, 0.7);
+            --duck-text: #e0e0e0;
+            --duck-header-text: #121212;
+            --duck-card-bg: #1e1e1e;
+            --duck-nav-bg: rgba(15, 15, 15, 0.6);
+            --duck-accent: #cca300;
+            --duck-secondary: #ff9100;
+            --duck-footer-bg: #0a0a0a;
+            --duck-footer-text: #666;
+            --duck-border: rgba(255, 255, 255, 0.05);
+            --duck-glass-bg: rgba(20, 20, 20, 0.4);
+            --duck-glass-border: rgba(255, 255, 255, 0.15);
+            --duck-glass-highlight: rgba(255, 255, 255, 0.25);
+            --duck-glass-shadow: rgba(0, 0, 0, 0.5);
+            --duck-glass-text: #e0e0e0;
+            --duck-glass-glow: rgba(204, 163, 0, 0.4);
+            --duck-ctrl-bg: rgba(204, 163, 0, 0.1);
+            --duck-ctrl-text: var(--duck-accent);
+            --duck-ctrl-glow: rgba(204, 163, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            animation: siteLoadFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes siteLoadFade {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* --- АНИМАЦИИ ПЕРЕКЛЮЧЕНИЯ СТРАНИЦ --- */
+        .page-view {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            opacity: 1;
+            transform: none;
+            width: 100%;
+        }
+
+        .page-view.fade-out {
+            opacity: 0;
+            transform: scale(0.97);
+            pointer-events: none;
+        }
+
+        .page-view.fade-in {
+            animation: pageFadeIn 0.4s ease forwards;
+        }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: scale(1.03); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- ВЫПАДАЮЩЕЕ МЕНЮ САЙТОВ --- */
+        .projects-dropdown {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+        }
+
+        .projects-btn {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .projects-btn:hover {
+            border-color: #00d2ff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 210, 255, 0.25);
+        }
+
+        .projects-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #00d2ff;
+        }
+
+        .projects-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 220px;
+            background: rgba(11, 15, 25, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            padding: 8px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .projects-menu.show { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .project-item {
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .project-item:hover {
+            background: rgba(0, 210, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .project-item.active {
+            color: #00d2ff;
+            background: rgba(0, 210, 255, 0.08);
+        }
+
+        .project-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+        }
+
+        .project-item.active .project-badge {
+            background: #00d2ff;
+            color: #000;
+            font-weight: 700;
+        }
+
+        /* --- СТИЛИ СТРАНИЦЫ EMIL768 SCRIPT --- */
+        #page-emil {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .site-lang-switch {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            z-index: 100;
+            display: flex;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lang-btn.active {
+            background: var(--btn-blue);
+            color: #fff;
+        }
+
+        .bg-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-lines svg {
+            width: 100%;
+            height: 100%;
+            opacity: 0.25;
+        }
+
+        .container-emil {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1280px;
+            padding: 100px 24px 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        @media (max-width: 900px) {
+            .container-emil {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                padding-top: 100px;
+            }
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .hero-title {
+            font-size: 54px;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+            margin-bottom: 20px;
+        }
+
+        .hero-title span { color: var(--accent-color); transition: color 0.3s; }
+
+        .hero-description {
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 36px;
+            max-width: 480px;
+        }
+
+        .cta-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-main {
+            background: var(--btn-blue);
+            color: #ffffff;
+            padding: 16px 32px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 25px -5px rgba(0, 162, 255, 0.4);
+        }
+
+        .btn-main:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        .btn-arrow {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-arrow:hover { background: rgba(51, 65, 85, 0.8); transform: translateY(-2px); }
+
+        .btn-telegram {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #24A1DE;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 25px -5px rgba(36, 161, 222, 0.4);
+        }
+
+        .btn-telegram:hover {
+            background: #2094cc;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px -5px rgba(36, 161, 222, 0.6);
+        }
+
+        .btn-telegram svg { width: 24px; height: 24px; fill: currentColor; }
+
+        .gui-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        .emil-window {
+            position: relative;
+            box-sizing: border-box;
+            width: 280px;
+            height: 600px;
+            max-width: calc(100vw - 24px);
+            background: linear-gradient(135deg, #1b293a, #121b29);
+            border: 1.5px solid var(--accent-color);
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 25px rgba(0, 210, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow: hidden;
+            transition: height 0.25s ease, border-color 0.3s, transform 0.15s ease-out;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .emil-window.is-minimized { height: 45px; }
+        .emil-window.is-confirm-expanded { height: 205px; }
+        .emil-window.is-minimized .emil-tabs,
+        .emil-window.is-minimized .tab-panel { display: none !important; }
+        .emil-header-actions { display: flex; align-items: center; gap: 8px; }
+        .emil-close { color: #96a0b0; font-size: 14px; font-weight: 800; cursor: pointer; }
+        .emil-close:hover { color: #ff5050; }
+        .script-confirm {
+            position: absolute; inset: 0; z-index: 30;
+            display: none; align-items: center; justify-content: center;
+            padding: 14px; background: rgba(12, 12, 17, 0.96);
+        }
+        .script-confirm.show { display: flex; }
+        .script-confirm-card {
+            width: 100%; text-align: center; padding: 16px 12px;
+            background: #10131c; border: 1px solid rgba(255, 80, 80, 0.55);
+            border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.45);
+        }
+        .script-confirm-title { color: #e6e6e6; font-size: 14px; font-weight: 800; }
+        .script-confirm-sub { color: #8290a5; font-size: 11px; margin: 6px 0 14px; }
+        .script-confirm-actions { display: flex; gap: 8px; }
+        .script-confirm-actions button {
+            flex: 1; border: 0; border-radius: 8px; padding: 9px;
+            color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+        }
+        #confirm-script-yes { background: #c82828; }
+        #confirm-script-no { background: #252b39; }
+
+        .emil-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 6px 0 6px;
+            margin-bottom: 2px;
+        }
+
+        .emil-title {
+            color: var(--accent-color);
+            font-family: 'Comfortaa', cursive, sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: color 0.3s;
+        }
+
+        .emil-minimize { color: #a7b7cb; font-size: 14px; cursor: pointer; }
+
+        .emil-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 40px;
+            background: #121620;
+            border-radius: 8px;
+            padding: 3px;
+            gap: 4px;
+        }
+
+        .emil-tab {
+            background: transparent;
+            border: none;
+            color: #a7b7cb;
+            padding: 8px 0;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            font-family: 'Comfortaa', cursive, sans-serif;
+        }
+
+        .emil-tab.active {
+            background: #172030;
+            color: var(--accent-color);
+            box-shadow: inset 0 0 0 1px var(--accent-color);
+            transition: color 0.3s, box-shadow 0.3s;
+        }
+
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .tab-panel::-webkit-scrollbar { width: 4px; }
+        .tab-panel::-webkit-scrollbar-thumb { background: #1d2636; border-radius: 4px; }
+        .tab-panel.active { display: flex; }
+
+        .emil-group {
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: rgba(28, 49, 72, 0.58);
+            transition: border-color 0.3s;
+        }
+
+        .emil-input {
+            width: 100%;
+            background: #26364a;
+            border: 1px solid rgba(255,255,255,.06);
+            border-radius: 6px;
+            padding: 10px;
+            color: #f1f5f9;
+            font-size: 11px;
+            text-align: center;
+            outline: none;
+            font-family: 'Comfortaa', cursive, sans-serif;
+            font-weight: 700;
+        }
+        .emil-input::placeholder { color: #b7c4d5; opacity: 1; }
+
+        .emil-btn-blue {
+            width: 100%;
+            background: var(--btn-blue);
+            border: none;
+            border-radius: 6px;
+            padding: 11px;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            text-transform: uppercase;
+            font-family: 'Comfortaa', cursive, sans-serif;
+            transition: background 0.2s;
+        }
+
+        .emil-btn-toggle {
+            width: 100%;
+            background: #253247;
+            border: 1px solid rgba(255,255,255,.045);
+            border-radius: 6px;
+            padding: 11px;
+            color: #d5dfec;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            text-transform: uppercase;
+            font-family: 'Comfortaa', cursive, sans-serif;
+            transition: all 0.2s;
+        }
+
+        .emil-btn-toggle:hover { background: #30435a; color: #ffffff; }
+        .emil-btn-toggle.active {
+            background: #123b59;
+            color: #36e2ff;
+            box-shadow: inset 0 0 0 1px var(--accent-color);
+        }
+
+        .bind-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #253247;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 11px;
+            font-family: 'Comfortaa', cursive, sans-serif;
+            font-weight: 700;
+            color: #d5dfec;
+        }
+
+        .bind-key { color: #b1bfd1; font-size: 10px; text-transform: uppercase; cursor: pointer; }
+        .bind-key:hover { color: var(--accent-color); }
+
+        .theme-box {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            background: #202d40;
+        }
+
+        .theme-title { font-size: 11px; font-family: 'Comfortaa', cursive, sans-serif; color: #d1dbea; font-weight: 700; }
+        .color-dots { display: flex; gap: 10px; }
+        .fly-speed-group { padding: 8px 10px; }
+        .fly-speed-heading { display: flex; justify-content: space-between; color: #dce2eb; font-size: 11px; font-weight: 700; }
+        .fly-speed-heading output { color: var(--accent-color); }
+        #fly-speed-slider { width: 100%; height: 6px; margin: 10px 0 2px; accent-color: var(--accent-color); cursor: pointer; }
+        .script-lang-modal {
+            position: absolute; inset: 0; z-index: 25; display: none;
+            align-items: center; justify-content: center; padding: 14px;
+            background: rgba(5, 7, 12, .72); backdrop-filter: blur(3px);
+        }
+        .script-lang-modal.show { display: flex; }
+        .script-lang-card {
+            width: 240px; max-width: 100%; padding: 14px 12px;
+            text-align: center; background: #12141d; border: 1.5px solid var(--accent-color);
+            border-radius: 12px; box-shadow: 0 12px 34px rgba(0,0,0,.55);
+        }
+        .script-lang-title { margin-bottom: 12px; color: #f0f0f5; font-size: 12px; font-weight: 800; }
+        .script-lang-options { display: flex; justify-content: center; gap: 7px; }
+        .script-lang-options button {
+            min-width: 62px; padding: 10px 7px; border: 1px solid #343848;
+            border-radius: 8px; background: #20222d; color: #fff;
+            font-size: 12px; font-weight: 800; cursor: pointer;
+        }
+        .script-lang-options button:hover,
+        .script-lang-options button.active { border-color: var(--accent-color); color: var(--accent-color); }
+        .color-dot { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; transition: transform 0.2s; }
+        .color-dot:hover { transform: scale(1.2); }
+
+        .emil-footer-info {
+            text-align: center;
+            font-size: 9px;
+            color: #a1b1c7;
+            font-family: 'Comfortaa', cursive, sans-serif;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .executors-section {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1280px;
+            padding: 20px 24px 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .executors-title { font-size: 28px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+        .executors-title span { color: var(--accent-color); transition: color 0.3s; }
+
+        /* --- СТРАНИЦА PIXELSHOT (новая версия) --- */
+        #page-pixelshot {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            background: #100A22;
+        }
+        #page-pixelshot iframe {
+            display: block;
+            width: 100%;
+            min-height: 100vh;
+            height: 2400px;
+            border: 0;
+        }
+
+
+
+        /* --- СТИЛИ СТРАНИЦЫ 404 --- */
+        #page-404 {
+            display: none;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #page-404 .not-found-code {
+            font-size: clamp(90px, 18vw, 180px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -4px;
+            background: linear-gradient(135deg, var(--accent-color), #6a5cff 60%, #ff3b8d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        #page-404 .not-found-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+
+        #page-404 .not-found-text {
+            font-size: 15px;
+            color: var(--text-muted);
+            max-width: 420px;
+            margin: 0 auto 32px;
+            line-height: 1.6;
+        }
+
+        #page-404 .not-found-path {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        /* --- СТИЛИ СТРАНИЦЫ МИР УТОК --- */
+        #page-ducks {
+            display: none;
+            background: var(--duck-bg);
+            color: var(--duck-text);
+            min-height: 100vh;
+            user-select: auto;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        #page-ducks header {
+            background: linear-gradient(90deg, var(--duck-accent), #ffdb4d);
+            padding: 40px 15px;
+            text-align: center;
+            color: var(--duck-header-text);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+            transition: background 0.5s ease;
+        }
+
+        #page-ducks header h1 { font-size: clamp(2rem, 8vw, 3.5rem); margin: 0; font-weight: 800; }
+
+        #page-ducks nav {
+            background: var(--duck-nav-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            position: sticky; top: 0; z-index: 1000;
+            padding: 12px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--duck-glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15);
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+
+        .duck-nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; }
+        .duck-nav-controls { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+        .duck-glass-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--duck-glass-highlight) 0%, var(--duck-glass-bg) 40%, rgba(255,255,255,0) 100%);
+            background-color: var(--duck-glass-bg);
+            color: var(--duck-glass-text);
+            text-decoration: none;
+            font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid var(--duck-glass-border);
+            box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.4), inset 0 -3px 6px rgba(0, 0, 0, 0.1), 0 4px 15px var(--duck-glass-shadow);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .duck-glass-btn::before {
+            content: ''; position: absolute; top: 0; left: -150%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.4), rgba(255,255,255,0));
+            transform: skewX(-20deg); transition: 0.6s;
+        }
+        .duck-glass-btn:hover::before { left: 150%; }
+        .duck-glass-btn:hover {
+            transform: translateY(-2px); color: #121212; background-color: var(--duck-accent);
+            border-color: var(--duck-accent); box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.6), 0 6px 20px var(--duck-glass-glow);
+        }
+
+        .duck-control-btn {
+            background: var(--duck-ctrl-bg); border: 1px solid var(--duck-glass-border); color: var(--duck-ctrl-text);
+            font-size: 0.95rem; font-weight: 700; width: 42px; height: 42px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15), inset 0 2px 4px rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .duck-control-btn:hover { transform: scale(1.1) rotate(5deg); background: var(--duck-accent); color: #121212; border-color: var(--duck-accent); box-shadow: 0 0 15px var(--duck-ctrl-glow); }
+
+        .duck-container {
+            max-width: 1100px; margin: 20px auto; padding: 15px; background: var(--duck-container-bg);
+            backdrop-filter: blur(5px); border: 1px solid var(--duck-border); border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 88%; transition: background 0.5s ease;
+        }
+
+        #page-ducks h2 { position: relative; padding-bottom: 10px; margin-top: 30px; font-weight: 700; }
+        #page-ducks h2::after { content: ''; position: absolute; bottom: 0; left: 0; width: 50px; height: 4px; background: var(--duck-accent); border-radius: 2px; }
+
+        .duck-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-top: 25px; }
+        @media (min-width: 600px) { .duck-gallery { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; } }
+
+        .duck-card { 
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0) 100%);
+            background-color: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3); padding: 15px; border-radius: 24px; text-align: center; 
+            box-shadow: inset 0 4px 10px rgba(255, 255, 255, 0.5), inset 0 -4px 10px rgba(0, 0, 0, 0.05), 0 10px 25px rgba(0, 0, 0, 0.08); 
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease; 
+            position: relative; overflow: hidden;
+        }
+        [data-duck-theme="dark"] .duck-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.03) 40%, rgba(255,255,255,0) 100%);
+            background-color: rgba(20, 20, 20, 0.3); border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 4px 10px rgba(255, 255, 255, 0.15), inset 0 -4px 10px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        .duck-card:hover { 
+            transform: rotate(-5deg);
+            background-color: rgba(255, 206, 0, 0.1); border-color: rgba(255, 206, 0, 0.4);
+            box-shadow: inset 0 4px 10px rgba(255, 255, 255, 0.4), 0 15px 30px var(--duck-glass-glow);
+        }
+        [data-duck-theme="dark"] .duck-card:hover { background-color: rgba(204, 163, 0, 0.08); border-color: rgba(204, 163, 0, 0.3); }
+        .duck-card p { margin: 10px 0 0 0; font-weight: 600; color: var(--duck-text); font-size: 0.85rem; }
+        .duck-image { width: 100%; height: auto; max-height: 250px; object-fit: contain; border-radius: 14px; cursor: zoom-in; transition: transform 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        .duck-people-section { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 25px; }
+        .duck-person-card, .duck-author-card { text-align: center; width: 140px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .duck-avatar-circle { width: 85px; height: 85px; border-radius: 50%; object-fit: cover; border: 3px solid var(--duck-accent); transition: 0.3s; cursor: pointer; }
+        .duck-avatar-black { background: #000; }
+        .duck-avatar-circle:hover { transform: scale(1.05); }
+        .duck-social-buttons { display: flex; gap: 10px; align-items: center; }
+        .duck-tg-button, .duck-more-button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; transition: 0.3s; }
+        .duck-tg-button { background-color: #26A5E4; } .duck-tg-button svg { width: 16px; height: 16px; fill: white; }
+        .duck-more-button { background-color: #555; color: white; font-weight: bold; font-size: 1.2rem; }
+        .duck-contact-info { display: none; margin-top: 10px; background: var(--duck-card-bg); padding: 10px; border-radius: 10px; font-size: 0.8rem; box-shadow: 0 4px 10px rgba(0,0,0,0.2); border: 1px solid var(--duck-accent); animation: fadeIn 0.3s; }
+
+        .duck-pixel-mosaic { filter: url(#pixelate); user-select: none; pointer-events: none; }
+        .duck-kek-blur { filter: blur(8px); transition: filter 0.3s ease; user-select: none; cursor: help; }
+        .duck-kek-blur:hover { filter: blur(0); user-select: auto; }
+
+        #duckImageModal { display: none; position: fixed; z-index: 20000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); align-items: center; justify-content: center; flex-direction: column; cursor: zoom-out; }
+        #duckFullImage { max-width: 95%; max-height: 85%; border-radius: 5px; object-fit: contain; }
+        #duckModalCaption { color: white; margin-top: 15px; font-size: 1.2rem; font-weight: bold; }
+
+        #page-ducks footer { background: var(--duck-footer-bg); color: var(--duck-footer-text); padding: 30px 15px; margin-top: 40px; position: relative; text-align: center; transition: background 0.5s ease; }
+        .duck-footer-email-box { position: absolute; right: 20px; bottom: 20px; text-align: right; background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 8px; border: 1px solid var(--duck-accent); }
+        .duck-email-link { color: var(--duck-accent); font-weight: bold; cursor: pointer; text-decoration: underline; }
+
+        #duck-xp-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4); z-index: 99999; align-items: center; justify-content: center;
+        }
+        .duck-xp-window {
+            position: absolute; background: #ece9d8; width: 90%; max-width: 380px;
+            border: 3px solid #0054e3; border-top-left-radius: 7px; border-top-right-radius: 7px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); font-family: Tahoma, Arial, sans-serif; color: #000000;
+            box-sizing: border-box;
+        }
+        .duck-xp-titlebar {
+            background: linear-gradient(to bottom, #0058e6 0%, #0073ea 12%, #004cb0 100%);
+            padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #002e86; cursor: move; user-select: none; touch-action: none;
+        }
+        .duck-xp-title { color: #ffffff; font-weight: bold; font-size: 13px; text-shadow: 1px 1px 1px #001f60; pointer-events: none; }
+        .duck-xp-close-btn {
+            background: linear-gradient(to bottom, #e76640 0%, #e94015 12%, #b51c02 100%); border: 1px solid #7c0400;
+            border-radius: 3px; width: 21px; height: 21px; display: flex; align-items: center; justify-content: center;
+            color: #ffffff; font-weight: bold; font-size: 11px; cursor: pointer;
+        }
+        .duck-xp-body { padding: 15px; display: flex; gap: 12px; align-items: center; pointer-events: none; }
+        .duck-xp-icon {
+            background: #e94015; color: #ffffff; border-radius: 50%; width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; flex-shrink: 0; border: 2px solid #ffffff;
+        }
+        .duck-xp-text { font-size: 12px; line-height: 1.4; word-break: break-word; }
+        .duck-xp-footer { padding-bottom: 12px; display: flex; justify-content: center; }
+        .duck-xp-btn-ok {
+            background: linear-gradient(to bottom, #ffffff 0%, #f2f3ee 12%, #e5e5df 100%); border: 1px solid #003c74;
+            border-radius: 3px; padding: 4px 20px; font-size: 12px; cursor: pointer;
+        }
+
+        .duck-spawned-xp-window { position: fixed !important; z-index: 999999; }
+
+        #duck-bsod-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #0000aa; background-size: cover; background-position: center;
+            background-repeat: no-repeat; z-index: 1000000;
+        }
+
+        /* Toast уведомление общие */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #22c55e;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.ai-warning { background: #182b40; border: 1px solid var(--accent-color); }
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute;">
+      <filter id="pixelate" x="0" y="0">
+        <feFlood x="4" y="4" height="2" width="2" />
+        <feComposite width="10" height="10" />
+        <feTile result="a" />
+        <feComposite in="SourceGraphic" in2="a" operator="in" />
+        <feMorphology operator="dilate" radius="5" />
+      </filter>
+    </svg>
+
+    <!-- ==================== СТРАНИЦА 1: EMIL768 SCRIPT ==================== -->
+    <div id="page-emil" class="page-view">
+        <div class="site-lang-switch">
+            <button class="lang-btn active" id="site-lang-ru" onclick="setLanguage('ru')">RU</button>
+            <button class="lang-btn" id="site-lang-en" onclick="setLanguage('en')">EN</button>
+            <button class="lang-btn" id="site-lang-ua" onclick="setLanguage('ua')">UA</button>
+        </div>
+
+        <div class="bg-lines">
+            <svg viewBox="0 0 1000 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M-100 200 C 300 100, 500 800, 1100 400" stroke="rgba(0, 210, 255, 0.25)" stroke-width="1.5"/>
+                <path d="M-100 500 C 200 400, 600 900, 1100 200" stroke="rgba(0, 210, 255, 0.15)" stroke-width="1"/>
+            </svg>
+        </div>
+
+        <div class="container-emil">
+            <div class="hero-content">
+                <h1 class="hero-title" id="site-title">EMIL768 SCRIPT<br><span>HUB FOR ROBLOX</span></h1>
+                <p class="hero-description" id="site-desc">Красивый скрипт для любой Roblox игры без детекта античита.</p>
+                <div class="cta-group">
+                    <button class="btn-main" id="site-get-btn" onclick="copyScript()">Получить скрипт</button>
+                    <button class="btn-arrow" onclick="copyScript()">→</button>
+                    <a href="https://t.me/emill768" target="_blank" class="btn-telegram" title="Telegram">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="gui-wrapper">
+                <div class="emil-window" id="emilWindow">
+                    <div class="emil-header">
+                        <span class="emil-title">EMIL768 SCRIPT</span>
+                        <div class="emil-header-actions">
+                            <span class="emil-minimize" id="script-minimize" role="button" tabindex="0">—</span>
+                            <span class="emil-close" id="script-close" role="button" tabindex="0">X</span>
+                        </div>
+                    </div>
+
+                    <div class="emil-tabs">
+                        <button class="emil-tab active" onclick="switchTab('main', this)">MAIN</button>
+                        <button class="emil-tab" onclick="switchTab('mm2', this)">MM2</button>
+                        <button class="emil-tab" onclick="switchTab('settings', this)">⚙</button>
+                    </div>
+
+                    <!-- MAIN -->
+                    <div id="tab-main" class="tab-panel active">
+                        <div class="emil-group">
+                            <input type="text" class="emil-input" id="input-speed" placeholder="ВВЕДИТЕ СКОРОСТЬ (НАПР. 50)">
+                            <button class="emil-btn-blue" id="btn-apply-speed">ПРИМЕНИТЬ СКОРОСТЬ</button>
+                            <button class="emil-btn-toggle" id="btn-reset-speed">СБРОСИТЬ СКОРОСТЬ</button>
+                        </div>
+                        <button class="emil-btn-toggle" id="btn-inf-jump" onclick="toggleScriptBtn('infJump')">БЕСКОНЕЧНЫЙ ПРЫЖОК: ВЫКЛ</button>
+                        <button class="emil-btn-toggle" id="btn-noclip" onclick="toggleScriptBtn('noclip')">СКВОЗЬ СТЕНЫ (NOCLIP): ВЫКЛ</button>
+                        <button class="emil-btn-toggle" id="btn-fly" onclick="toggleScriptBtn('fly')">ПОЛЕТ (FLY): ВЫКЛ</button>
+                        <div class="emil-group fly-speed-group">
+                            <label class="fly-speed-heading" for="fly-speed-slider"><span id="fly-speed-label">СКОРОСТЬ ПОЛЁТА</span><output id="fly-speed-value">50</output></label>
+                            <input id="fly-speed-slider" type="range" min="10" max="200" value="50" aria-label="Fly speed">
+                        </div>
+                        <button class="emil-btn-toggle" id="btn-wall-climb" onclick="toggleScriptBtn('wallClimb')">ПОЛЗАТЬ ПО СТЕНАМ: ВЫКЛ</button>
+
+                        <div class="emil-group">
+                            <input type="text" class="emil-input" id="input-tp" placeholder="НИКНЕЙМ ИГРОКА ДЛЯ ТП">
+                            <button class="emil-btn-blue" id="btn-tp">ТЕЛЕПОРТИРОВАТЬСЯ</button>
+                        </div>
+
+                        <div class="emil-group">
+                            <input type="text" class="emil-input" id="input-fling" placeholder="НИКНЕЙМ ИГРОКА ДЛЯ ФЛИНГА">
+                            <button class="emil-btn-toggle" id="btn-fling" onclick="toggleScriptBtn('fling')">ЗАПУСТИТЬ ФЛИНГ: ВЫКЛ</button>
+                        </div>
+
+                        <button class="emil-btn-blue" id="btn-fling-all">FLING EVERYONE (ФЛИНГ ВСЕХ)</button>
+                    </div>
+
+                    <!-- MM2 -->
+                    <div id="tab-mm2" class="tab-panel">
+                        <button class="emil-btn-toggle" id="btn-esp" onclick="toggleScriptBtn('esp')">ПОКАЗАТЬ РОЛИ (ESP): ВЫКЛ</button>
+                        <button class="emil-btn-blue" id="btn-kill-all">KILL EVERYONE (УБИТЬ ВСЕХ)</button>
+                        <button class="emil-btn-toggle" id="btn-auto-gun" onclick="toggleScriptBtn('autoGun')">АВТОТЕЛЕПОРТ И СБОР ПИСТОЛЕТА: ВЫКЛ</button>
+                        <button class="emil-btn-toggle" id="btn-auto-farm" onclick="toggleScriptBtn('autoFarm')">АВТОФАРМ МОНЕТ: ВЫКЛ</button>
+                    </div>
+
+                    <!-- SETTINGS -->
+                    <div id="tab-settings" class="tab-panel">
+                        <div style="text-align: center; font-size: 11px; font-family: 'Comfortaa', cursive; color: #8397b0; font-weight: 700; margin-bottom: 2px;" id="script-settings-title">
+                            📌 НАСТРОЙКИ И БИНДЫ
+                        </div>
+                        <div class="theme-box">
+                            <span class="theme-title" id="script-theme-title">🎨 ТЕМА ИНТЕРФЕЙСА</span>
+                            <div class="color-dots">
+                                <div class="color-dot" style="background: #00d2ff;" onclick="changeTheme('#00d2ff', '#00a2ff')"></div>
+                                <div class="color-dot" style="background: #ff3b30;" onclick="changeTheme('#ff3b30', '#e02d23')"></div>
+                                <div class="color-dot" style="background: #af52de;" onclick="changeTheme('#af52de', '#963ec3')"></div>
+                                <div class="color-dot" style="background: #34c759;" onclick="changeTheme('#34c759', '#28a745')"></div>
+                                <div class="color-dot" style="background: #ff2d55;" onclick="changeTheme('#ff2d55', '#d81b43')"></div>
+                                <div class="color-dot" style="background: #ffcc00;" onclick="changeTheme('#ffcc00', '#e6b800')"></div>
+                            </div>
+                        </div>
+
+                        <button class="emil-btn-blue" id="btn-script-lang" onclick="openScriptLanguage()">🌐 ВЫБРАТЬ ЯЗЫК</button>
+
+                        <div class="bind-row"><span class="bind-label" data-bind-key="bindFly">FLY (ПОЛЕТ)</span><span class="bind-key">КЛАВИША</span></div>
+                        <div class="bind-row"><span class="bind-label" data-bind-key="bindNoclip">NOCLIP</span><span class="bind-key">КЛАВИША</span></div>
+                        <div class="bind-row"><span class="bind-label" data-bind-key="bindInfJump">INF JUMP</span><span class="bind-key">КЛАВИША</span></div>
+                        <div class="bind-row"><span class="bind-label" data-bind-key="bindFling">FLING</span><span class="bind-key">КЛАВИША</span></div>
+                        <div class="bind-row"><span class="bind-label" data-bind-key="bindFlingAll">FLING ALL</span><span class="bind-key">КЛАВИША</span></div>
+                        <div class="bind-row"><span class="bind-label" data-bind-key="bindEsp">ESP MM2</span><span class="bind-key">КЛАВИША</span></div>
+                        <div class="bind-row"><span class="bind-label" data-bind-key="bindKillAll">KILL ALL</span><span class="bind-key">КЛАВИША</span></div>
+                        <div class="bind-row"><span class="bind-label" data-bind-key="bindAutoSheriff">AUTO SHERIFF</span><span class="bind-key">КЛАВИША</span></div>
+                        <div class="bind-row"><span class="bind-label" data-bind-key="bindAutoFarm">AUTO FARM COINS</span><span class="bind-key">КЛАВИША</span></div>
+
+                        <div class="emil-footer-info">
+                            TELEGRAM - @EMILL768<br>
+                            DISCORD - EMIL768
+                        </div>
+                    </div>
+                    <div class="script-lang-modal" id="script-lang-modal" aria-hidden="true">
+                        <div class="script-lang-card" role="dialog" aria-modal="true" aria-labelledby="script-lang-title">
+                            <div class="script-lang-title" id="script-lang-title">ВЫБЕРИТЕ ЯЗЫК</div>
+                            <div class="script-lang-options">
+                                <button type="button" data-script-language="ru">🇷🇺 RU</button>
+                                <button type="button" data-script-language="en">🇬🇧 EN</button>
+                                <button type="button" data-script-language="ua">🇺🇦 UA</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="script-confirm" id="script-confirm" aria-hidden="true">
+                        <div class="script-confirm-card" role="dialog" aria-modal="true">
+                            <div class="script-confirm-title" id="script-confirm-title">Закрыть скрипт?</div>
+                            <div class="script-confirm-sub" id="script-confirm-sub">Все функции будут остановлены</div>
+                            <div class="script-confirm-actions">
+                                <button type="button" id="confirm-script-yes">ДА</button>
+                                <button type="button" id="confirm-script-no">НЕТ</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="executors-section">
+            <h2 class="executors-title" id="executors-title-text">Скрипт работает во <span>ВСЕХ</span> roblox инжекторах</h2>
+        </div>
+    </div>
+
+<div class="toast" id="toast">Скрипт скопирован в буфер обмена!</div>
+<script>
+        // --- ЛОГИКА EMIL768 SCRIPT ---
+        const emilWindow = document.getElementById('emilWindow');
+        document.addEventListener('mousemove', (e) => {
+            if (document.getElementById('page-emil').style.display === 'none') return;
+            const { innerWidth, innerHeight } = window;
+            const xOffset = (e.clientX - innerWidth / 2) / (innerWidth / 2);
+            const yOffset = (e.clientY - innerHeight / 2) / (innerHeight / 2);
+
+            emilWindow.style.transform = `translate3d(${xOffset * 12}px, ${yOffset * 12}px, 0) rotateX(${-yOffset * 15}deg) rotateY(${xOffset * 15}deg)`;
+        });
+
+        const scriptState = { infJump: false, noclip: false, fly: false, wallClimb: false, fling: false, esp: false, autoGun: false, autoFarm: false };
+        let currentLang = 'ru';
+
+        const siteI18n = {
+            ru: {
+                title: "EMIL768 SCRIPT<br><span>HUB FOR ROBLOX</span>",
+                desc: "Красивый скрипт для любой Roblox игры без детекта античита.",
+                getBtn: "Получить скрипт",
+                executorsTitle: "Скрипт работает во <span>ВСЕХ</span> roblox инжекторах",
+                projectsBtnLabel: "Мои сайты",
+                toast: "Скрипт скопирован в буфер обмена!",
+                aiNote: "Перевод выполнен с помощью ИИ"
+            },
+            en: {
+                title: "EMIL768 SCRIPT<br><span>HUB FOR ROBLOX</span>",
+                desc: "A beautiful script for any Roblox game with zero anticheat detection.",
+                getBtn: "Get script",
+                executorsTitle: "Script works in <span>ALL</span> roblox injectors",
+                projectsBtnLabel: "My Websites",
+                toast: "Script copied to clipboard!",
+                aiWarning: "Warning: This interface was translated with AI."
+            },
+            ua: {
+                title: "EMIL768 SCRIPT<br><span>HUB ДЛЯ ROBLOX</span>",
+                desc: "Гарний скрипт для будь-якої гри Roblox без виявлення античитом.",
+                getBtn: "Отримати скрипт",
+                executorsTitle: "Скрипт працює у <span>ВСІХ</span> інжекторах Roblox",
+                projectsBtnLabel: "Мої сайти",
+                toast: "Скрипт скопійовано!",
+                aiWarning: "Увага: інтерфейс перекладено за допомогою ШІ."
+            }
+        };
+
+        const scriptI18n = {
+            ru: {
+                langBtn: "🌐 ВЫБРАТЬ ЯЗЫК", languageTitle: "ВЫБЕРИТЕ ЯЗЫК", flySpeed: "СКОРОСТЬ ПОЛЁТА",
+                speedInput: "ВВЕДИТЕ СКОРОСТЬ (НАПР. 50)", applySpeed: "ПРИМЕНИТЬ СКОРОСТЬ", resetSpeed: "СБРОСИТЬ СКОРОСТЬ",
+                infJump: "БЕСКОНЕЧНЫЙ ПРЫЖОК", noclip: "СКВОЗЬ СТЕНЫ (NOCLIP)", fly: "ПОЛЕТ (FLY)", wallClimb: "ПОЛЗАТЬ ПО СТЕНАМ", tpInput: "НИКНЕЙМ ИГРОКА ДЛЯ ТП",
+                tpBtn: "ТЕЛЕПОРТИРОВАТЬСЯ", flingInput: "НИКНЕЙМ ИГРОКА ДЛЯ ФЛИНГА", flingBtn: "ЗАПУСТИТЬ ФЛИНГ", flingAll: "FLING EVERYONE (ФЛИНГ ВСЕХ)",
+                esp: "ПОКАЗАТЬ РОЛИ (ESP)", killAll: "KILL EVERYONE (УБИТЬ ВСЕХ)", autoGun: "АВТОТЕЛЕПОРТ И СБОР ПИСТОЛЕТА", autoFarm: "АВТОФАРМ МОНЕТ",
+                settingsTitle: "📌 НАСТРОЙКИ И БИНДЫ", themeTitle: "🎨 ТЕМА ИНТЕРФЕЙСА", bindFly: "FLY (ПОЛЁТ)", bindNoclip: "NOCLIP", bindInfJump: "INF JUMP", bindFling: "FLING", bindFlingAll: "FLING ALL", bindEsp: "ESP MM2", bindKillAll: "KILL ALL", bindAutoSheriff: "AUTO SHERIFF", bindAutoFarm: "AUTO FARM COINS", key: "КЛАВИША", off: "ВЫКЛ", on: "ВКЛ",
+                closeTitle: "Закрыть скрипт?", closeSub: "Все функции будут остановлены", yes: "ДА", no: "НЕТ"
+            },
+            en: {
+                langBtn: "🌐 CHOOSE LANGUAGE", languageTitle: "CHOOSE LANGUAGE", flySpeed: "FLY SPEED",
+                speedInput: "ENTER SPEED (E.G. 50)", applySpeed: "APPLY SPEED", resetSpeed: "RESET SPEED",
+                infJump: "INFINITE JUMP", noclip: "NOCLIP", fly: "FLY", wallClimb: "WALL CLIMB", tpInput: "PLAYER USERNAME FOR TP",
+                tpBtn: "TELEPORT", flingInput: "PLAYER USERNAME FOR FLING", flingBtn: "START FLING", flingAll: "FLING EVERYONE",
+                esp: "SHOW ROLES (ESP)", killAll: "KILL EVERYONE", autoGun: "AUTOTELEPORT & GRAB GUN", autoFarm: "AUTOFARM COINS",
+                settingsTitle: "📌 SETTINGS & BINDS", themeTitle: "🎨 INTERFACE THEME", bindFly: "FLY", bindNoclip: "NOCLIP", bindInfJump: "INF JUMP", bindFling: "FLING", bindFlingAll: "FLING ALL", bindEsp: "ESP MM2", bindKillAll: "KILL ALL", bindAutoSheriff: "AUTO SHERIFF", bindAutoFarm: "AUTO FARM COINS", key: "KEY", off: "OFF", on: "ON",
+                closeTitle: "Close script?", closeSub: "All functions will be stopped", yes: "YES", no: "NO"
+            },
+            ua: {
+                langBtn: "🌐 ОБРАТИ МОВУ", languageTitle: "ОБЕРІТЬ МОВУ", flySpeed: "ШВИДКІСТЬ ПОЛЬОТУ",
+                speedInput: "ВВЕДІТЬ ШВИДКІСТЬ (НАПР. 50)", applySpeed: "ЗАСТОСУВАТИ ШВИДКІСТЬ", resetSpeed: "СКИНУТИ ШВИДКІСТЬ",
+                infJump: "НЕСКІНЧЕННИЙ СТРИБОК", noclip: "КРІЗЬ СТІНИ (NOCLIP)", fly: "ПОЛІТ (FLY)", wallClimb: "ЛАЗИТИ ПО СТІНАХ", tpInput: "НІК ГРАВЦЯ ДЛЯ ТЕЛЕПОРТАЦІЇ",
+                tpBtn: "ТЕЛЕПОРТУВАТИ", flingInput: "НІК ГРАВЦЯ ДЛЯ FLING", flingBtn: "УВІМКНУТИ FLING", flingAll: "FLING УСІХ",
+                esp: "ПОКАЗАТИ РОЛІ (ESP)", killAll: "ПЕРЕМОГТИ ВСІХ", autoGun: "АВТОТЕЛЕПОРТ І ПІДБІР ПІСТОЛЕТА", autoFarm: "АВТОЗБІР МОНЕТ",
+                settingsTitle: "📌 НАЛАШТУВАННЯ ТА КЛАВІШІ", themeTitle: "🎨 ТЕМА ІНТЕРФЕЙСУ", bindFly: "FLY (ПОЛІТ)", bindNoclip: "NOCLIP", bindInfJump: "НЕСКІНЧЕННИЙ СТРИБОК", bindFling: "FLING", bindFlingAll: "FLING УСІХ", bindEsp: "ESP MM2", bindKillAll: "ПЕРЕМОГТИ ВСІХ", bindAutoSheriff: "АВТОШЕРИФ", bindAutoFarm: "АВТОЗБІР МОНЕТ", key: "КЛАВІША", off: "ВИМК.", on: "УВІМК.",
+                closeTitle: "Закрити скрипт?", closeSub: "Усі функції буде зупинено", yes: "ТАК", no: "НІ"
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('site-lang-ru').classList.toggle('active', lang === 'ru');
+            document.getElementById('site-lang-en').classList.toggle('active', lang === 'en');
+            document.getElementById('site-lang-ua').classList.toggle('active', lang === 'ua');
+            document.documentElement.lang = lang === 'ua' ? 'uk' : lang;
+
+            const st = siteI18n[lang];
+            document.getElementById('site-title').innerHTML = st.title;
+            document.getElementById('site-desc').innerText = st.desc;
+            document.getElementById('site-get-btn').innerText = st.getBtn;
+            document.getElementById('executors-title-text').innerHTML = st.executorsTitle;
+            document.getElementById('toast').innerText = st.toast;
+
+            updateScriptUI();
+            const toast = document.getElementById('toast');
+            if (lang === 'ru') {
+                toast.classList.remove('show', 'ai-warning');
+            } else {
+                showToast(st.aiWarning, true);
+            }
+        }
+
+        function openScriptLanguage() {
+            const modal = document.getElementById('script-lang-modal');
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+            modal.querySelectorAll('[data-script-language]').forEach(button => {
+                button.classList.toggle('active', button.dataset.scriptLanguage === currentLang);
+            });
+        }
+
+        function closeScriptLanguage() {
+            const modal = document.getElementById('script-lang-modal');
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        function chooseScriptLanguage(lang) {
+            setLanguage(lang);
+            closeScriptLanguage();
+        }
+
+        function updateScriptUI() {
+            const t = scriptI18n[currentLang];
+
+            document.getElementById('btn-script-lang').innerText = t.langBtn;
+            document.getElementById('input-speed').placeholder = t.speedInput;
+            document.getElementById('btn-apply-speed').innerText = t.applySpeed;
+            document.getElementById('btn-reset-speed').innerText = t.resetSpeed;
+            document.getElementById('input-tp').placeholder = t.tpInput;
+            document.getElementById('btn-tp').innerText = t.tpBtn;
+            document.getElementById('input-fling').placeholder = t.flingInput;
+            document.getElementById('btn-fling-all').innerText = t.flingAll;
+            document.getElementById('btn-kill-all').innerText = t.killAll;
+            document.getElementById('script-settings-title').innerText = t.settingsTitle;
+            document.getElementById('script-theme-title').innerText = t.themeTitle;
+            document.getElementById('script-lang-title').innerText = t.languageTitle;
+            document.getElementById('fly-speed-label').innerText = t.flySpeed;
+            document.getElementById('script-confirm-title').innerText = t.closeTitle;
+            document.getElementById('script-confirm-sub').innerText = t.closeSub;
+            document.getElementById('confirm-script-yes').innerText = t.yes;
+            document.getElementById('confirm-script-no').innerText = t.no;
+
+            document.querySelectorAll('[data-bind-key]').forEach(el => el.innerText = t[el.dataset.bindKey]);
+            document.querySelectorAll('.bind-key').forEach(el => el.innerText = t.key);
+
+            updateToggleBtn('btn-inf-jump', t.infJump, scriptState.infJump);
+            updateToggleBtn('btn-noclip', t.noclip, scriptState.noclip);
+            updateToggleBtn('btn-fly', t.fly, scriptState.fly);
+            updateToggleBtn('btn-wall-climb', t.wallClimb, scriptState.wallClimb);
+            updateToggleBtn('btn-fling', t.flingBtn, scriptState.fling);
+            updateToggleBtn('btn-esp', t.esp, scriptState.esp);
+            updateToggleBtn('btn-auto-gun', t.autoGun, scriptState.autoGun);
+            updateToggleBtn('btn-auto-farm', t.autoFarm, scriptState.autoFarm);
+        }
+
+        function updateToggleBtn(elementId, labelText, isActive) {
+            const btn = document.getElementById(elementId);
+            const t = scriptI18n[currentLang];
+            btn.innerText = `${labelText}: ${isActive ? t.on : t.off}`;
+            btn.classList.toggle('active', isActive);
+        }
+
+        function toggleScriptBtn(key) {
+            scriptState[key] = !scriptState[key];
+            updateScriptUI();
+        }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.emil-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function changeTheme(accent, btnColor) {
+            document.documentElement.style.setProperty('--accent-color', accent);
+            document.documentElement.style.setProperty('--btn-blue', btnColor);
+        }
+
+        document.querySelectorAll('[data-script-language]').forEach(button => {
+            button.addEventListener('click', () => chooseScriptLanguage(button.dataset.scriptLanguage));
+        });
+        document.getElementById('script-lang-modal').addEventListener('click', event => {
+            if (event.target.id === 'script-lang-modal') closeScriptLanguage();
+        });
+
+        const flySpeedSlider = document.getElementById('fly-speed-slider');
+        flySpeedSlider.addEventListener('input', () => {
+            document.getElementById('fly-speed-value').value = flySpeedSlider.value;
+        });
+
+        const scriptWindow = document.getElementById('emilWindow');
+        const closeConfirm = document.getElementById('script-confirm');
+        let wasMinimizedForConfirm = false;
+        const minimizeScriptWindow = () => scriptWindow.classList.toggle('is-minimized');
+        document.getElementById('script-minimize').addEventListener('click', minimizeScriptWindow);
+        document.getElementById('script-minimize').addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') minimizeScriptWindow();
+        });
+        document.getElementById('script-close').addEventListener('click', () => {
+            wasMinimizedForConfirm = scriptWindow.classList.contains('is-minimized');
+            if (wasMinimizedForConfirm) scriptWindow.classList.add('is-confirm-expanded');
+            closeConfirm.classList.add('show');
+            closeConfirm.setAttribute('aria-hidden', 'false');
+        });
+        document.getElementById('confirm-script-no').addEventListener('click', () => {
+            closeConfirm.classList.remove('show');
+            closeConfirm.setAttribute('aria-hidden', 'true');
+            if (wasMinimizedForConfirm) scriptWindow.classList.remove('is-confirm-expanded');
+            wasMinimizedForConfirm = false;
+        });
+        document.getElementById('confirm-script-yes').addEventListener('click', () => {
+            closeConfirm.classList.remove('show');
+            scriptWindow.classList.remove('is-confirm-expanded');
+            scriptWindow.classList.add('is-minimized');
+            scriptWindow.style.opacity = '0.55';
+        });
+
+        function copyScript() {
+            const script = 'loadstring(game:HttpGet("https://emil768yt.github.io/loader.luau"))()';
+            showToast(scriptI18n[currentLang] ? siteI18n[currentLang].toast : 'Скопировано!');
+            navigator.clipboard.writeText(script);
+        }
+
+        let toastTimeout = null;
+        function showToast(text, isAIWarning = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = text;
+            toast.classList.toggle('ai-warning', isAIWarning);
+            toast.classList.add('show');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show', 'ai-warning');
+                toastTimeout = null;
+            }, 4000);
+        }
+
+</script>
+</body>
+</html>
