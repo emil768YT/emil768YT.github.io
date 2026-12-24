@@ -138,7 +138,19 @@ h2:before,h2:after{content:"";height:2px;background:#67676c;flex:1}
 .donate:hover,.donate:focus-visible{background:#30291e}
 @media(max-width:380px){a,.projects a{font-size:1rem;padding-inline:12px;gap:10px}}
 html,body,body *{-webkit-user-select:none;user-select:none}
-</style>
+@media (prefers-reduced-motion:no-preference){
+@keyframes appear{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+h1{animation:appear .48s ease-out backwards,shine 5s linear infinite}
+nav a,h2{animation:appear .42s cubic-bezier(.2,.7,.3,1) var(--delay,.12s) backwards}
+nav:first-of-type a:nth-child(n+3){--delay:.21s}
+nav:first-of-type a:nth-child(n+5){--delay:.3s}
+nav:first-of-type a:nth-child(n+7){--delay:.39s}
+nav:first-of-type a:nth-child(9){--delay:.48s}
+h2{--delay:.57s}
+.projects a{--delay:.66s}
+.projects a:nth-child(2){--delay:.72s}
+.projects a:nth-child(3){--delay:.78s}
+}</style>
 <canvas aria-hidden="true"></canvas>
 <main>
 
