@@ -245,9 +245,20 @@ function ignition(){
  ac.resume().catch(()=>{})
  }catch{}
 }
-let night=new Date().getHours()<7||new Date().getHours()>=19,speed=0,v=0,d=0,last=0,w,h
+function deviceNight(){
+ try{
+ const hour=new Date().getHours()
+ return !(hour>=7&&hour<19)
+ }catch{return true}
+}
+let manualTheme=false,night=deviceNight(),speed=0,v=0,d=0,last=0,w,h
 function theme(){$('mode').textContent=night?'☾ Ночь':'☀ День'}
-theme();$('mode').onclick=()=>{const old=cv.cloneNode(false)
+theme()
+function syncTheme(){if(!manualTheme&&deviceNight()!==night)changeTheme()}
+setInterval(syncTheme,30000)
+document.addEventListener('visibilitychange',syncTheme)
+$('mode').onclick=()=>{manualTheme=true;changeTheme()}
+function changeTheme(){const old=cv.cloneNode(false)
  old.getContext('2d').drawImage(cv,0,0)
  old.style.pointerEvents='none'
  cv.after(old)
@@ -302,6 +313,8 @@ us:[['Лос-Анджелес','Clouvider','https://la.speedtest.clouvider.net/b
 ru:['Уфа','Казань','Нижний Новгород','Оренбург','Одинцово','Рязань','Йошкар-Ола'].map((city,i)=>[city,'Уфанет','http://speedtest.'+hosts[i]+'/backend/']),
 de:[['Франкфурт','Clouvider','https://fra.speedtest.clouvider.net/backend/'],['Франкфурт','FS IT-Systeme','https://speed.fs-it.systems/backend/']]}
 groups.ru.splice(1,0,['Москва','speedtest.msk.ru','https://speedtest.msk.ru/backend/'])
+const securePage=location.protocol==='https:'
+if(securePage)groups.ru=groups.ru.filter(item=>item[2].startsWith('https://'))
 let country='ru',chosen=groups.ru[0]
 function label(){
  if(country==='custom'){
@@ -330,6 +343,14 @@ function list(key){
  chosen=item;country=region;label();$('servers').close()
  }
  $('nodes').append(b)
+ }
+ if(securePage&&(!q&&key==='ru'||q&&'уфанет ufanet уфа ufa казань kazan нижний новгород nizhny novgorod оренбург orenburg одинцово odintsovo рязань ryazan йошкар-ола yoshkar-ola'.includes(q))){
+ const link=document.createElement('a')
+ link.href='http://speedtest.ufanet.ru/'
+ link.target='_blank';link.rel='noopener noreferrer'
+ link.style.cssText='display:block;text-align:left;padding:10px 6px;color:#75ffdc;font:14px/1.5 Segoe UI,Arial'
+ link.textContent=english?'Ufanet • Open separate test (HTTP)':'Уфанет • Открыть отдельный тест (HTTP)'
+ $('nodes').append(link)
  }
  if(!$('nodes').childElementCount)$('nodes').innerHTML='<p>Ничего не найдено</p>'
  $('nodes').scrollTop=0
@@ -373,6 +394,7 @@ function backend(value){
 $('useNode').onclick=()=>{
  let url
  try{url=backend($('urlNode').value)}catch{$('ownError').textContent='Проверьте адрес сервера';return}
+ if(securePage&&url.protocol==='http:'){$('ownError').textContent=english?'An HTTPS server is required':'Для этой страницы нужен HTTPS-сервер';return}
  chosen=[url.host,'LibreSpeed',url.href];country='custom'
  show(0);for(const id of ['ping','up','down'])$(id).textContent='—'
  $('msg').textContent='Тест расходует интернет-трафик';$('go').textContent='СТАРТ'
@@ -439,7 +461,7 @@ $('go').onclick=async()=>{
  show(0)
  ignition()
  try{await measure(ctrl);$('msg').textContent='Готово • на шкале скорость скачивания';show(Number($('down').textContent))}
- catch(e){$('msg').textContent=ctrl.signal.aborted&&!timeout?'Тест остановлен':'Сервер недоступен. Выберите другой город или проверьте доступ к HTTP.';show(0)}
+ catch(e){$('msg').textContent=ctrl.signal.aborted&&!timeout?'Тест остановлен':'Сервер недоступен. Выберите другой город.';show(0)}
  finally{clearTimeout(timer);ctrl.abort();run=null;speed=0;engine.pause();if(amp)amp.gain.setTargetAtTime(0,ac.currentTime,.04);$('city').disabled=false;$('go').textContent='ПОВТОРИТЬ'}
 }
 
@@ -488,7 +510,7 @@ async function loadNetwork(){
 }
 loadNetwork()
 
-const words=[["Сервер недоступен. Выберите другой город или проверьте доступ к HTTP.","Server unavailable. Choose another city or check HTTP access."],["Готово • на шкале скорость скачивания","Done • gauge shows download speed"],["Тест расходует интернет-трафик","Testing uses internet data"],["Измеряем скачивание…","Measuring download…"],["Проверяем задержку…","Checking latency…"],["Измеряем отдачу…","Measuring upload…"],["Нижний Новгород","Nizhny Novgorod"],["Тест остановлен","Test stopped"],["Показать данные","Show details"],["Выбрать сервер","Select server"],["Великобритания","United Kingdom"],["Выбор сервера","Choose server"],["Скрыть данные","Hide details"],["Не определён","Unknown"],["Лос-Анджелес","Los Angeles"],["Скачивание","Download"],["Йошкар-Ола","Yoshkar-Ola"],["Недоступно","Unavailable"],["Нидерланды","Netherlands"],["Провайдер","Provider"],["Франкфурт","Frankfurt"],["ПОВТОРИТЬ","RETRY"],["Загрузка…","Loading…"],["Амстердам","Amsterdam"],["Германия","Germany"],["Пинг, мс","Ping, ms"],["Оренбург","Orenburg"],["Одинцово","Odintsovo"],["Закрыть","Close"],["Россия","Russia"],["Мбит/с","Mbps"],["Отдача","Upload"],["Казань","Kazan"],["Рязань","Ryazan"],["Уфанет","Ufanet"],["Лондон","London"],["СТАРТ","START"],["Ночь","Night"],["День","Day"],["СТОП","STOP"],["Уфа","Ufa"],["США","USA"]]
+const words=[["Сервер недоступен. Выберите другой город.","Server unavailable. Choose another city."],["Готово • на шкале скорость скачивания","Done • gauge shows download speed"],["Тест расходует интернет-трафик","Testing uses internet data"],["Измеряем скачивание…","Measuring download…"],["Проверяем задержку…","Checking latency…"],["Измеряем отдачу…","Measuring upload…"],["Нижний Новгород","Nizhny Novgorod"],["Тест остановлен","Test stopped"],["Показать данные","Show details"],["Выбрать сервер","Select server"],["Великобритания","United Kingdom"],["Выбор сервера","Choose server"],["Скрыть данные","Hide details"],["Не определён","Unknown"],["Лос-Анджелес","Los Angeles"],["Скачивание","Download"],["Йошкар-Ола","Yoshkar-Ola"],["Недоступно","Unavailable"],["Нидерланды","Netherlands"],["Провайдер","Provider"],["Франкфурт","Frankfurt"],["ПОВТОРИТЬ","RETRY"],["Загрузка…","Loading…"],["Амстердам","Amsterdam"],["Германия","Germany"],["Пинг, мс","Ping, ms"],["Оренбург","Orenburg"],["Одинцово","Odintsovo"],["Закрыть","Close"],["Россия","Russia"],["Мбит/с","Mbps"],["Отдача","Upload"],["Казань","Kazan"],["Рязань","Ryazan"],["Уфанет","Ufanet"],["Лондон","London"],["СТАРТ","START"],["Ночь","Night"],["День","Day"],["СТОП","STOP"],["Уфа","Ufa"],["США","USA"]]
 words.unshift(['Копировать провайдера','Copy provider'],['Копировать IP','Copy IP'],['Москва','Moscow'],['+ Свой сервер','+ Custom server'],['Все серверы','All servers'],['Ничего не найдено','No results'],['Проверьте адрес сервера','Check the server URL'],['Адрес сервера LibreSpeed','LibreSpeed server URL'],['Нужны empty.php, garbage.php и разрешение CORS. Для обычных сайтов тест скорости недоступен.','Requires empty.php, garbage.php and CORS. Ordinary websites cannot run this test.'])
 words.unshift(['Лицензии','Licenses'],['Совместимость с серверами LibreSpeed','Compatible with LibreSpeed servers'])
 $('credits').onclick=()=>$('licenses').showModal()
