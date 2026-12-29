@@ -304,15 +304,15 @@ for(let x of [15,60]){r(x-6,-8,12,8,black);r(x-4,-10,8,12,black);r(x-3,-7,6,6,'#
 c.restore()
 }
 requestAnimationFrame(draw)
-const hosts=['ufanet.ru','kzn.ufanet.ru','nnov.ufanet.ru','o56.ru','odn.ufanet.ru','rzn.ufanet.ru','ml.ufanet.ru']
+
 
 const groups={
 gb:[['Лондон','Clouvider','https://lon.speedtest.clouvider.net/backend/']],
 nl:[['Амстердам','Clouvider','https://ams.speedtest.clouvider.net/backend/']],
 us:[['Лос-Анджелес','Clouvider','https://la.speedtest.clouvider.net/backend/']],
-ru:['Уфа','Казань','Нижний Новгород','Оренбург','Одинцово','Рязань','Йошкар-Ола'].map((city,i)=>[city,'Уфанет','http://speedtest.'+hosts[i]+'/backend/']),
+ru:[['Москва','speedtest.msk.ru','https://speedtest.msk.ru/backend/']],
 de:[['Франкфурт','Clouvider','https://fra.speedtest.clouvider.net/backend/'],['Франкфурт','FS IT-Systeme','https://speed.fs-it.systems/backend/']]}
-groups.ru.splice(1,0,['Москва','speedtest.msk.ru','https://speedtest.msk.ru/backend/'])
+groups.ru.push(...[["Санкт-Петербург", "ИНФО-ЛАН", "https://speedtest.info-lan.ru/backend/"], ["Ачинск", "СиНТ", "https://st.mysint.ru/backend/"], ["Владивосток", "Владлинк", "https://openspeedtest.vladlink.ru/backend/"], ["Волжский", "PowerNet", "https://speedtest.powernet.com.ru:8443/"], ["Ижевск", "Марк", "https://librespeed.mark-itt.ru/backend/"], ["Красноярск", "Орион телеком", "https://speedtest.orionnet.ru/backend/"], ["Красноярск", "ЯрТВ", "https://speedtest.rastrnet.ru/backend/"], ["Обнинск", "Макснет Системы", "https://test.maxnet.ru/backend/"], ["Оренбург", "МедиаСвязь", "https://ms56.su/backend/"], ["Пенза", "Пензенская телефонная компания", "https://test.ppcom.ru/backend/"], ["Самара", "ТК-Телеком", "https://speed.tcsmr.ru/backend/"]])
 const securePage=location.protocol==='https:'
 if(securePage)groups.ru=groups.ru.filter(item=>item[2].startsWith('https://'))
 let country='ru',chosen=groups.ru[0]
@@ -332,7 +332,7 @@ function list(key){
  const rows=q?Object.entries(groups).flatMap(([k,arr])=>arr.map(item=>[k,item])):groups[key].map(item=>[key,item])
  for(const [region,item] of rows){
  if(q){
- const names=item.join(' ')+' '+$(region).textContent
+ const names=item.slice(0,3).join(' ')+' '+$(region).textContent
  if(!(names+' '+words.filter(pair=>pair.some(n=>names.includes(n))).flat().join(' ')).toLowerCase().includes(q))continue
  }
  const b=document.createElement('button')
@@ -343,14 +343,6 @@ function list(key){
  chosen=item;country=region;label();$('servers').close()
  }
  $('nodes').append(b)
- }
- if(securePage&&(!q&&key==='ru'||q&&'уфанет ufanet уфа ufa казань kazan нижний новгород nizhny novgorod оренбург orenburg одинцово odintsovo рязань ryazan йошкар-ола yoshkar-ola'.includes(q))){
- const link=document.createElement('a')
- link.href='http://speedtest.ufanet.ru/'
- link.target='_blank';link.rel='noopener noreferrer'
- link.style.cssText='display:block;text-align:left;padding:10px 6px;color:#75ffdc;font:14px/1.5 Segoe UI,Arial'
- link.textContent=english?'Ufanet • Open separate test (HTTP)':'Уфанет • Открыть отдельный тест (HTTP)'
- $('nodes').append(link)
  }
  if(!$('nodes').childElementCount)$('nodes').innerHTML='<p>Ничего не найдено</p>'
  $('nodes').scrollTop=0
@@ -515,6 +507,7 @@ words.unshift(['Копировать провайдера','Copy provider'],['К
 words.unshift(['Лицензии','Licenses'],['Совместимость с серверами LibreSpeed','Compatible with LibreSpeed servers'])
 $('credits').onclick=()=>$('licenses').showModal()
 $('closeLic').onclick=()=>$('licenses').close()
+words.unshift(...[["Ачинск", "Achinsk"], ["Владивосток", "Vladivostok"], ["Волжский", "Volzhsky"], ["Ижевск", "Izhevsk"], ["Красноярск", "Krasnoyarsk"], ["Обнинск", "Obninsk"], ["Оренбург", "Orenburg"], ["Пенза", "Penza"], ["Самара", "Samara"], ["Санкт-Петербург", "Saint Petersburg"]])
 let english=false
 function translate(node){
  if(node.nodeType===3){if(!node.parentElement||node.parentElement.closest('#city')&&country==='custom')return;
@@ -572,4 +565,6 @@ for(const id of ['isp','address']){
   timer=setTimeout(()=>{btn.className='copy';path.setAttribute('d',normal)},1300)
  }
 }
+
+
 </script></html>
